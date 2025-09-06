@@ -1,0 +1,123 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+
+export default function ImperioRipoTribunal() {
+  const [crimesSelecionados, setCrimesSelecionados] = useState<string[]>([]);
+  const [totalMin, setTotalMin] = useState<number | null>(null);
+
+  const mapaCrimes: Record<string, { minutos: number }> = useMemo(
+    () => ({
+      "Usar caps lock sem necessidade": { minutos: 12 },
+      "Dar spoiler sem aviso": { minutos: 20 },
+      "Desrespeitar o imperador (leve)": { minutos: 30 },
+      "Rir do brasão real": { minutos: 10 },
+
+      "Faltar a cerimônia do chá imperial": { minutos: 20 },
+      "Desobedecer decreto real": { minutos: 30 },
+      "Ignorar mensagem do Conselho Sagrado": { minutos: 5 },
+      "Desrespeitar o imperador (média)": { minutos: 15 },
+
+      "Traição ao Império": { minutos: 60 },
+      "Espionagem para o Reino Vizinho": { minutos: 60 },
+      "Roubo dos tesouros do cofre real": { minutos: 30 },
+      "Blasfêmia contra o nome do Imperador": { minutos: 20 },
+      "Praticar feitiçaria sem licença": { minutos: 12 },
+      "Desrespeitar o imperador (grave)": { minutos: 60 },
+    }),
+    []
+  );
+
+  const alternarCrime = (crime: string) => {
+    setCrimesSelecionados((prev) =>
+      prev.includes(crime) ? prev.filter((c) => c !== crime) : [...prev, crime]
+    );
+  };
+
+  const calcularTotal = () => {
+    const total = crimesSelecionados.reduce((acc, c) => acc + (mapaCrimes[c]?.minutos || 0), 0);
+    setTotalMin(total);
+  };
+
+  const Categoria = ({ nome, itens }: { nome: string; itens: string[] }) => (
+    <div className="space-y-3">
+      <div className="text-xl tracking-wide text-gold-200/90 font-semibold uppercase">{nome}</div>
+      <div className="grid md:grid-cols-2 gap-2">
+        {itens.map((i) => (
+          <label
+            key={i}
+            onClick={() => alternarCrime(i)}
+            className={`cursor-pointer group flex items-center gap-3 px-4 py-3 rounded-2xl border bg-black/30 border-gold-900/40 transition ${crimesSelecionados.includes(i) ? "bg-red-900/40 border-red-600" : "hover:border-gold-400/60 hover:bg-gold-900/10"}`}
+          >
+            <input
+              type="checkbox"
+              checked={crimesSelecionados.includes(i)}
+              onChange={() => alternarCrime(i)}
+              className="appearance-none w-3 h-3 rounded-full border border-gold-600 shadow-inner shadow-black group-hover:border-gold-300"
+            />
+            <span className="text-sm md:text-base text-gold-100/90 font-medium">{i}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-black via-[#120016] to-black text-gold-100">
+      <header className="border-b border-red-900/40">
+        <div className="max-w-6xl mx-auto px-6 py-12">
+          <h1 className="text-2xl md:text-4xl tracking-[0.2em] text-gold-50 font-serif">TRIBUNAL SUPREMO DO IMPÉRIO RIPO</h1>
+          <p className="mt-2 text-sm md:text-base text-red-200/80 italic">A sentença é lei. O imperador observa.</p>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 py-10 space-y-10">
+        <section className="bg-black/30 border border-gold-900/40 rounded-3xl p-6 md:p-8">
+          <h2 className="text-2xl font-serif tracking-widest text-gold-50 mb-6">Seleção de Crime</h2>
+
+          <div className="space-y-8">
+            <Categoria
+              nome="Ofensas Leves"
+              itens={["Usar caps lock sem necessidade","Dar spoiler sem aviso","Desrespeitar o imperador (leve)","Rir do brasão real"]}
+            />
+
+            <Categoria
+              nome="Ofensas Moderadas"
+              itens={["Faltar a cerimônia do chá imperial","Desobedecer decreto real","Ignorar mensagem do Conselho Sagrado","Desrespeitar o imperador (média)"]}
+            />
+
+            <Categoria
+              nome="Crimes Graves"
+              itens={["Traição ao Império","Espionagem para o Reino Vizinho","Roubo dos tesouros do cofre real","Blasfêmia contra o nome do Imperador","Praticar feitiçaria sem licença","Desrespeitar o imperador (grave)"]}
+            />
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <button
+              onClick={calcularTotal}
+              disabled={crimesSelecionados.length === 0}
+              className="px-6 py-3 rounded-2xl border border-gold-700/70 bg-gold-900/20 text-gold-50 hover:bg-red-900/40 hover:border-red-600 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Emitir Sentença
+            </button>
+            {crimesSelecionados.length > 0 && (
+              <span className="text-gold-300/70 text-sm">Crimes selecionados: <span className="font-semibold text-gold-200">{crimesSelecionados.join(", ")}</span></span>
+            )}
+          </div>
+
+          {totalMin !== null && (
+            <div className="mt-6 p-6 rounded-2xl border border-red-900/60 bg-[#0b000f]/70">
+              <h3 className="text-xl md:text-2xl font-serif tracking-widest text-gold-50">Sentença</h3>
+              <p className="mt-2 text-gold-100/90 leading-relaxed">Tempo total de punição simbólica: {totalMin} minuto(s).</p>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <style>{`
+        .text-gold-50 { color: #FFF4CC; }
+        .text-gold-100 { color: #FDECB0; }
+        .text-gold-200 { color: #F5E09A; }
+        .text-gold-300 { color: #E7C96D; }
+      `}</style>
+    </div>
+  );
+}
